@@ -1,0 +1,7 @@
+.nsh/
+target/
+dist/
+__pycache__/
+*.py[cod]
+.env
+*.log
