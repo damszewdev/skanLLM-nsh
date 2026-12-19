@@ -48,7 +48,17 @@
         "LC_MESSAGES",
         "LANGUAGE",
         "SKANLLM_NO_SETUP",
-        "SKANLLM_NO_RECOVERY"
+        "SKANLLM_NO_RECOVERY",
+        "DISPLAY",
+        "WAYLAND_DISPLAY",
+        "XAUTHORITY",
+        "XDG_RUNTIME_DIR",
+        "XDG_SESSION_TYPE",
+        "XDG_CURRENT_DESKTOP",
+        "XDG_DATA_DIRS",
+        "XDG_CONFIG_DIRS",
+        "DESKTOP_SESSION",
+        "DBUS_SESSION_BUS_ADDRESS"
       ]
     },
     "fs": {
@@ -76,6 +86,7 @@
       "schemes": [
         "https"
       ]
-    }
+    },
+    "application": true
   }
 }
