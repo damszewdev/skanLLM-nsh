@@ -29,6 +29,8 @@ Frontend Qt: [`damszewdev/skanllm-qt`](https://github.com/damszewdev/skanllm-qt)
   pliku/folderu, akcje po zakończeniu, skróty (`Ctrl+O`, `Ctrl+Enter`,
   `Ctrl+,`), katalogi polski/angielski z natychmiastową zmianą języka,
   trwałe ustawienia w NSH `Storage`.
+- Wykrywanie motywu systemowego z paletami jasną/ciemną oraz zapisywanym
+  wyborem motywu Systemowy/Jasny/Ciemny w Ustawieniach.
 - Host deweloperski GPUI i paczka Linux GTK używają tej samej aplikacji TSX.
 
 ## Wymagania

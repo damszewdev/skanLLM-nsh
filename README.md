@@ -27,6 +27,8 @@ Qt frontend: [`damszewdev/skanllm-qt`](https://github.com/damszewdev/skanllm-qt)
   actions, keyboard shortcuts (`Ctrl+O`, `Ctrl+Enter`, `Ctrl+,`), Polish and
   English catalogs with live language switching, persistent settings in NSH
   `Storage`.
+- System appearance detection with light/dark palettes and a persisted
+  System/Light/Dark theme preference in Settings.
 - GPUI development host and Linux GTK package share the same TSX app.
 
 ## Requirements

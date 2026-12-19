@@ -7,6 +7,7 @@ import { DEFAULT_INFO } from "./defaults";
 import { resolveLanguage, translate } from "./i18n";
 import type { Translate } from "./i18n";
 import { api, homeDirectory, joinPath, pauseFlagPath } from "./api";
+import { applyTheme, currentPalette } from "./theme";
 import {
   AFTER_FINISH_OPTIONS,
   DEFAULT_EDITOR_MODEL,
@@ -108,6 +109,7 @@ function App() {
     repair_empty: true,
     notifications: true,
     language: "system",
+    theme: "system",
     fixes: {
       strip_tokens: true,
       page_furniture: true,
@@ -193,20 +195,33 @@ function App() {
   };
 
   const stageStyle = (tone: StageTone) => {
+    const colors = currentPalette();
     if (tone === "working") {
       return {
-        backgroundColor: "#eef4fa",
-        borderColor: "#c7d8e8",
-        color: "#24475f",
+        backgroundColor: colors.stageWorkingBg,
+        borderColor: colors.stageWorkingBorder,
+        color: colors.stageWorkingText,
       };
     }
     if (tone === "ok") {
-      return { backgroundColor: "#edf6ea", borderColor: "#bfd7b7", color: "#2e5b25" };
+      return {
+        backgroundColor: colors.stageOkBg,
+        borderColor: colors.stageOkBorder,
+        color: colors.stageOkText,
+      };
     }
     if (tone === "error") {
-      return { backgroundColor: "#fbeeea", borderColor: "#e6c2b8", color: "#9b342b" };
+      return {
+        backgroundColor: colors.stageErrorBg,
+        borderColor: colors.stageErrorBorder,
+        color: colors.stageErrorText,
+      };
     }
-    return { backgroundColor: "#fbf9f4", borderColor: "#e3ded1", color: "#3f3a31" };
+    return {
+      backgroundColor: colors.stageBg,
+      borderColor: colors.stageBorder,
+      color: colors.stageText,
+    };
   };
 
   const setStageStatus = (key: string, params: Record<string, unknown> | undefined, tone: StageTone) => {
@@ -249,13 +264,26 @@ function App() {
   };
 
   const stepStyle = (state: "idle" | "active" | "done") => {
+    const colors = currentPalette();
     if (state === "active") {
-      return { backgroundColor: "#e6eef6", borderColor: "#2b5f94", color: "#1f4c78" };
+      return {
+        backgroundColor: colors.stepActiveBg,
+        borderColor: colors.primaryBg,
+        color: colors.stepActiveText,
+      };
     }
     if (state === "done") {
-      return { backgroundColor: "#edf6ea", borderColor: "#bfd7b7", color: "#2e5b25" };
+      return {
+        backgroundColor: colors.stepDoneBg,
+        borderColor: colors.stepDoneBorder,
+        color: colors.stageOkText,
+      };
     }
-    return { backgroundColor: "#eee9dd", borderColor: "#ddd6c7", color: "#6a6356" };
+    return {
+      backgroundColor: colors.stepIdleBg,
+      borderColor: colors.stepIdleBorder,
+      color: colors.hint,
+    };
   };
 
   const formatOptions = (): Option[] => [
@@ -955,6 +983,7 @@ function App() {
   };
 
   const applySettings = async (next: Settings, save = true) => {
+    applyTheme(next.theme);
     settings.set(next);
     if (save) await saveSettings(next);
   };
@@ -1296,6 +1325,7 @@ function App() {
     }
     info.set(payload);
     const loaded = await loadSettings(payload);
+    applyTheme(loaded.theme);
     settings.set(loaded);
     afterFinish.set(await loadAfterFinish());
     const remembered = await loadOutputDir();
@@ -1398,11 +1428,11 @@ function App() {
         winRef = node;
       }}
     >
-      <View class="flex-1 bg-[#f4f1ea]" style={{ flex: 1 }}>
+      <View class="flex-1 bg-[#f4f1ea] dark:bg-[#151814]" style={{ flex: 1 }}>
         <View class="flex-1 gap-2.5 p-3">
           {/* Header */}
           <View class="flex-row items-center gap-2">
-            <Text class="text-[19px] font-bold text-[#20251f]">skanllm</Text>
+            <Text class="text-[19px] font-bold text-[#20251f] dark:text-[#e8e6df]">skanllm</Text>
             <View style={{ width: 8 }} />
             <Each of={[0, 1, 2]} key="index">
               {(index) => {
@@ -1426,10 +1456,10 @@ function App() {
             </Each>
             <View class="flex-1" />
             <View
-              class="min-w-[220px] max-w-[420px] rounded-[10px] border border-[#c7d8e8] bg-[#e6eef6] px-2.5 py-0.5"
+              class="min-w-[220px] max-w-[420px] rounded-[10px] border border-[#c7d8e8] dark:border-[#334c61] bg-[#e6eef6] dark:bg-[#1f2d3a] px-2.5 py-0.5"
               tooltip={tooltipNode(settingsSummary(settings(), info()))}
             >
-              <Text class="text-[13px] font-semibold text-[#24475f]">
+              <Text class="text-[13px] font-semibold text-[#24475f] dark:text-[#b9d6ee]">
                 {modelLabel(settings(), info())}
               </Text>
             </View>
@@ -1460,43 +1490,55 @@ function App() {
                     }}
                   >
                     <View class="gap-2">
-                      <Tabs class="flex-row gap-0.5" indicatorClass="bottom-0 h-[2px] bg-[#2b5f94]">
+                      <Tabs class="flex-row gap-0.5" indicatorClass="bottom-0 h-[2px] bg-[#2b5f94] dark:bg-[#4f86c6]">
                         <Tab
                           selected={tab() === "ocr"}
                           onPress={() => tab.set("ocr")}
-                          class="group rounded-t-[6px] border border-b-0 border-[#d8d2c4] bg-[#ebe6da] px-2.5 py-1.5 hover:bg-[#f3efe5]"
-                          selectedStyle={{ backgroundColor: "#fffdf8", borderTopWidth: 2, borderTopColor: "#2b5f94" }}
+                          class="group rounded-t-[6px] border border-b-0 border-[#d8d2c4] dark:border-[#353b32] bg-[#ebe6da] dark:bg-[#232821] px-2.5 py-1.5 hover:bg-[#f3efe5] dark:hover:bg-[#2a3028]"
+                          selectedStyle={{
+                            backgroundColor: currentPalette().groupBg,
+                            borderTopWidth: 2,
+                            borderTopColor: currentPalette().primaryBg,
+                          }}
                           testID="tab-ocr"
                         >
-                          <Text class="text-[13px] text-[#4f493d] group-selected:text-[#20251f]">
+                          <Text class="text-[13px] text-[#4f493d] dark:text-[#b9b4a7] group-selected:text-[#20251f] dark:group-selected:text-[#e8e6df]">
                             {t("main.tab_ocr")}
                           </Text>
                         </Tab>
                         <Tab
                           selected={tab() === "ready"}
                           onPress={() => tab.set("ready")}
-                          class="group rounded-t-[6px] border border-b-0 border-[#d8d2c4] bg-[#ebe6da] px-2.5 py-1.5 hover:bg-[#f3efe5]"
-                          selectedStyle={{ backgroundColor: "#fffdf8", borderTopWidth: 2, borderTopColor: "#2b5f94" }}
+                          class="group rounded-t-[6px] border border-b-0 border-[#d8d2c4] dark:border-[#353b32] bg-[#ebe6da] dark:bg-[#232821] px-2.5 py-1.5 hover:bg-[#f3efe5] dark:hover:bg-[#2a3028]"
+                          selectedStyle={{
+                            backgroundColor: currentPalette().groupBg,
+                            borderTopWidth: 2,
+                            borderTopColor: currentPalette().primaryBg,
+                          }}
                           testID="tab-ready"
                         >
-                          <Text class="text-[13px] text-[#4f493d] group-selected:text-[#20251f]">
+                          <Text class="text-[13px] text-[#4f493d] dark:text-[#b9b4a7] group-selected:text-[#20251f] dark:group-selected:text-[#e8e6df]">
                             {t("main.tab_ready")}
                           </Text>
                         </Tab>
                         <Tab
                           selected={tab() === "session"}
                           onPress={() => tab.set("session")}
-                          class="group rounded-t-[6px] border border-b-0 border-[#d8d2c4] bg-[#ebe6da] px-2.5 py-1.5 hover:bg-[#f3efe5]"
-                          selectedStyle={{ backgroundColor: "#fffdf8", borderTopWidth: 2, borderTopColor: "#2b5f94" }}
+                          class="group rounded-t-[6px] border border-b-0 border-[#d8d2c4] dark:border-[#353b32] bg-[#ebe6da] dark:bg-[#232821] px-2.5 py-1.5 hover:bg-[#f3efe5] dark:hover:bg-[#2a3028]"
+                          selectedStyle={{
+                            backgroundColor: currentPalette().groupBg,
+                            borderTopWidth: 2,
+                            borderTopColor: currentPalette().primaryBg,
+                          }}
                           testID="tab-session"
                         >
-                          <Text class="text-[13px] text-[#4f493d] group-selected:text-[#20251f]">
+                          <Text class="text-[13px] text-[#4f493d] dark:text-[#b9b4a7] group-selected:text-[#20251f] dark:group-selected:text-[#e8e6df]">
                             {t("main.tab_session")}
                           </Text>
                         </Tab>
                       </Tabs>
 
-                      <View class="min-h-[260px] flex-1 gap-2 rounded-b-[7px] rounded-tr-[7px] border border-[#d8d2c4] bg-[#fffdf8] p-2">
+                      <View class="min-h-[260px] flex-1 gap-2 rounded-b-[7px] rounded-tr-[7px] border border-[#d8d2c4] dark:border-[#353b32] bg-[#fffdf8] dark:bg-[#1d211c] p-2">
                         {tab() === "ocr" ? (
                           <View class="flex-1 gap-2">
                             <HintList
@@ -1563,10 +1605,10 @@ function App() {
                           </View>
                         ) : (
                           <View class="flex-1 gap-2">
-                            <Text class="text-[13px] leading-[18px] text-[#20251f]">
+                            <Text class="text-[13px] leading-[18px] text-[#20251f] dark:text-[#e8e6df]">
                               {t("main.session_hint")}
                             </Text>
-                            <Text class="text-[13px] leading-[18px] text-[#20251f]">
+                            <Text class="text-[13px] leading-[18px] text-[#20251f] dark:text-[#e8e6df]">
                               {sessionStatusText()}
                             </Text>
                             <QtButton
@@ -1587,7 +1629,7 @@ function App() {
                           </View>
                         )}
                       </View>
-                      <Text class="text-[12px] leading-[17px] text-[#6a6356]">
+                      <Text class="text-[12px] leading-[17px] text-[#6a6356] dark:text-[#a09a8c]">
                         {t("main.inputs_help")}
                       </Text>
                     </View>
@@ -1658,16 +1700,16 @@ function App() {
                           />
                         </View>
                       </FieldRow>
-                      <Text class="text-[12px] leading-[17px] text-[#6a6356]">
+                      <Text class="text-[12px] leading-[17px] text-[#6a6356] dark:text-[#a09a8c]">
                         {metadataSummary(t, metadata())}
                       </Text>
-                      <Text class="text-[12px] leading-[17px] text-[#6a6356]">
+                      <Text class="text-[12px] leading-[17px] text-[#6a6356] dark:text-[#a09a8c]">
                         {formatHelp()}
                       </Text>
                     </View>
                   </GroupBox>
 
-                  <Text class="text-[12px] leading-[17px] text-[#6a6356]">
+                  <Text class="text-[12px] leading-[17px] text-[#6a6356] dark:text-[#a09a8c]">
                     {t("main.workflow_hint")}
                   </Text>
                 </View>
@@ -1719,20 +1761,20 @@ function App() {
             <View style={{ flex: 2, maxWidth: 820, minWidth: 0 }} class="gap-2.5">
               <GroupBox title={t("main.progress")} testID="progress-group">
                 <View class="gap-2">
-                  <Text class="text-[13px] text-[#20251f]">{textOf(progressLabel())}</Text>
+                  <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{textOf(progressLabel())}</Text>
                   <QtProgress
                     value={progressValue()}
                     indeterminate={progressIndeterminate()}
                     accessibilityLabel={t("main.progress")}
                     testID="progress-bar"
                   />
-                  <Text class="text-[12px] text-[#6a6356]">{textOf(metricsLabel())}</Text>
+                  <Text class="text-[12px] text-[#6a6356] dark:text-[#a09a8c]">{textOf(metricsLabel())}</Text>
                   <View class="flex-row items-center gap-2">
                     <View tooltip={tooltipNode(queueTooltip())}>
-                      <Text class="text-[13px] text-[#20251f]">{textOf(queueLabelSpec())}</Text>
+                      <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{textOf(queueLabelSpec())}</Text>
                     </View>
                     <View class="flex-1" />
-                    <Text class="text-[13px] text-[#20251f]">{queueEta()}</Text>
+                    <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{queueEta()}</Text>
                   </View>
                   <QtProgress value={queuePercent()} queue testID="queue-bar" />
                   <View class="flex-row justify-end">
@@ -1745,7 +1787,7 @@ function App() {
                     />
                   </View>
                   <View class="flex-row items-center gap-2">
-                    <Text class="text-[13px] text-[#20251f]">{t("main.after_finish")}</Text>
+                    <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{t("main.after_finish")}</Text>
                     <View class="flex-1">
                       <QtSelect
                         items={afterFinishOptions()}

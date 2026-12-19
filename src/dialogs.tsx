@@ -1,8 +1,9 @@
 import { Scroll, Text, View, openUrl, signal } from "nsh";
 import { Button } from "nsh/base";
-import type { DocumentMetadata, Fixes, InfoPayload, ModelEntry, Settings } from "./types";
+import type { DocumentMetadata, Fixes, InfoPayload, ModelEntry, Settings, ThemePreference } from "./types";
 import type { Translate } from "./i18n";
 import { api, homeDirectory } from "./api";
+import { applyTheme } from "./theme";
 import {
   AFTER_FINISH_OPTIONS,
   FIX_GROUPS,
@@ -67,7 +68,7 @@ export function ConfirmDialog(props: {
         </View>
       )}
     >
-      <Text class="text-[13px] leading-[19px] text-[#20251f]">{props.options?.message ?? ""}</Text>
+      <Text class="text-[13px] leading-[19px] text-[#20251f] dark:text-[#e8e6df]">{props.options?.message ?? ""}</Text>
     </DialogBox>
   );
 }
@@ -225,10 +226,10 @@ export function MetadataDialog(props: {
             disabled={coverMode() !== "url"}
             testID="metadata-cover-url"
           />
-          <Text class="text-[12px] text-[#6a6356]">{props.t("metadata.cover_note")}</Text>
+          <Text class="text-[12px] text-[#6a6356] dark:text-[#a09a8c]">{props.t("metadata.cover_note")}</Text>
         </View>
       </GroupBox>
-      <Text class="text-[12px] text-[#6a6356]">{props.t("metadata.note")}</Text>
+      <Text class="text-[12px] text-[#6a6356] dark:text-[#a09a8c]">{props.t("metadata.note")}</Text>
     </DialogBox>
   );
 }
@@ -391,7 +392,7 @@ export function ModelManagerDialog(props: {
 
   const headerCell = (label: string, width: number | null) => (
     <View style={width === null ? { flex: 3, minWidth: 0 } : { width, paddingHorizontal: 4 }}>
-      <Text class="text-[12px] font-semibold text-[#4f493d]">{label}</Text>
+      <Text class="text-[12px] font-semibold text-[#4f493d] dark:text-[#b9b4a7]">{label}</Text>
     </View>
   );
 
@@ -443,13 +444,13 @@ export function ModelManagerDialog(props: {
         </View>
       )}
     >
-      <View class="flex-row border-b border-[#d8d2c4] pb-1">
+      <View class="flex-row border-b border-[#d8d2c4] dark:border-[#353b32] pb-1">
         {headerCell(props.t("models.model"), null)}
         {headerCell(props.t("models.role"), 120)}
         {headerCell(props.t("models.size"), 100)}
         {headerCell(props.t("models.status"), 100)}
       </View>
-      <View class="flex-1 overflow-hidden rounded-[5px] border border-[#cfc8b8] bg-white">
+      <View class="flex-1 overflow-hidden rounded-[5px] border border-[#cfc8b8] dark:border-[#3b4238] bg-white dark:bg-[#1a1e19]">
           <View class="py-0.5">
             {entries().map((row) => {
               const isSelected = selectedRef() === row.reference;
@@ -461,22 +462,22 @@ export function ModelManagerDialog(props: {
                   tooltip={tooltipNode(row.reference)}
                   testID={`model-row-${row.key || row.reference}`}
                   class={`flex-row items-center px-1 py-1 ${
-                    isSelected ? "bg-[#dbe9f4]" : "bg-white"
+                    isSelected ? "bg-[#dbe9f4] dark:bg-[#263c4f]" : "bg-white dark:bg-[#1a1e19]"
                   }`}
                 >
                   <View style={{ flex: 3, minWidth: 0 }}>
-                    <Text class="text-[13px] text-[#20251f]" style={{ numberOfLines: 1 }}>
+                    <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]" style={{ numberOfLines: 1 }}>
                       {row.label || row.model}
                     </Text>
                   </View>
                   <View style={{ width: 120, paddingHorizontal: 4 }}>
-                    <Text class="text-[13px] text-[#20251f]">{props.t(roleKey)}</Text>
+                    <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{props.t(roleKey)}</Text>
                   </View>
                   <View style={{ width: 100, paddingHorizontal: 4 }}>
-                    <Text class="text-[13px] text-[#20251f]">{row.size}</Text>
+                    <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{row.size}</Text>
                   </View>
                   <View style={{ width: 100, paddingHorizontal: 4 }}>
-                    <Text class="text-[13px] text-[#20251f]">{props.t(statusKey)}</Text>
+                    <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{props.t(statusKey)}</Text>
                   </View>
                 </Button>
               );
@@ -485,12 +486,12 @@ export function ModelManagerDialog(props: {
       </View>
       <If when={busy()}>
         <View class="gap-1">
-          <View class="h-[9px] overflow-hidden rounded-[4px] border border-[#d8d2c4] bg-[#ede9df]">
-            <View class="h-full w-1/3 rounded-[3px] bg-[#2b5f94]" />
+          <View class="h-[9px] overflow-hidden rounded-[4px] border border-[#d8d2c4] dark:border-[#353b32] bg-[#ede9df] dark:bg-[#2b3029]">
+            <View class="h-full w-1/3 rounded-[3px] bg-[#2b5f94] dark:bg-[#4f86c6]" />
           </View>
         </View>
       </If>
-      <Text class="text-[12px] text-[#6a6356]">{status()}</Text>
+      <Text class="text-[12px] text-[#6a6356] dark:text-[#a09a8c]">{status()}</Text>
     </DialogBox>
   );
 }
@@ -510,6 +511,7 @@ export function SettingsDialog(props: {
   const initial = props.settings;
   const engine = signal(initial.engine);
   const language = signal(initial.language);
+  const theme = signal<ThemePreference>(initial.theme);
   const parallel = signal(String(initial.parallel));
   const dpi = signal(String(initial.dpi));
   const pandoc = signal(String(initial.pandoc_chunk_pages));
@@ -556,6 +558,7 @@ export function SettingsDialog(props: {
       repair_empty: repairEmpty(),
       notifications: notifications(),
       language: language(),
+      theme: theme(),
       fixes: { ...fixes() },
     };
   };
@@ -565,6 +568,8 @@ export function SettingsDialog(props: {
     parallel.set(String(defaults.parallel));
     dpi.set(String(defaults.dpi));
     pandoc.set(String(defaults.pandoc_chunk_pages));
+    theme.set(defaults.theme);
+    applyTheme(defaults.theme);
   };
 
   const engineItems: Option[] = props.info.engines.map((item) => ({
@@ -579,18 +584,27 @@ export function SettingsDialog(props: {
     { value: "system", title: props.t("settings.language_system") },
     ...props.info.languages.map((item) => ({ value: item.code, title: item.name })),
   ];
+  const themeItems: Option[] = [
+    { value: "system", title: props.t("settings.theme_system") },
+    { value: "light", title: props.t("settings.theme_light") },
+    { value: "dark", title: props.t("settings.theme_dark") },
+  ];
+  const cancel = () => {
+    applyTheme(initial.theme);
+    props.onClose();
+  };
 
   return (
     <DialogBox
         open={props.open}
-        onClose={props.onClose}
+        onClose={cancel}
         title={props.t("settings.title")}
         width={640}
         height={720}
         testID="settings-dialog"
         footer={() => (
           <View class="flex-1 flex-row justify-end gap-2">
-            <QtButton label={props.t("common.close")} onPress={props.onClose} testID="settings-close" />
+            <QtButton label={props.t("common.close")} onPress={cancel} testID="settings-close" />
             <QtButton
               label={props.t("common.save")}
               primary
@@ -644,7 +658,7 @@ export function SettingsDialog(props: {
                 void openUrl("https://ramalama.ai/");
               }}
             >
-              <Text class="text-[13px] text-[#2b5f94] underline">
+              <Text class="text-[13px] text-[#2b5f94] dark:text-[#7fb2e8] underline">
                 {props.t("settings.ramalama_setup")}
               </Text>
             </View>
@@ -699,6 +713,19 @@ export function SettingsDialog(props: {
 
         <GroupBox title={props.t("settings.group_output")}>
           <View class="gap-2">
+            <FieldRow label={props.t("settings.theme")}>
+              <QtSelect
+                items={themeItems}
+                value={theme()}
+                onChange={(value) => {
+                  const next = value as ThemePreference;
+                  theme.set(next);
+                  applyTheme(next);
+                }}
+                accessibilityLabel={props.t("settings.theme")}
+                testID="settings-theme"
+              />
+            </FieldRow>
             <FieldRow label={props.t("settings.language")}>
               <QtSelect
                 items={languageItems}
@@ -831,18 +858,18 @@ export function FirstRunDialog(props: {
           </View>
         )}
       >
-        <Text class="text-[13px] leading-[19px] text-[#20251f]">{props.t("setup.intro")}</Text>
+        <Text class="text-[13px] leading-[19px] text-[#20251f] dark:text-[#e8e6df]">{props.t("setup.intro")}</Text>
 
         <GroupBox title={props.t("setup.hardware")}>
           <View class="gap-2">
             <FieldRow label={props.t("setup.cpu")} labelWidth={120}>
-              <Text class="text-[13px] text-[#20251f]">{cpuText}</Text>
+              <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{cpuText}</Text>
             </FieldRow>
             <FieldRow label={props.t("setup.ram")} labelWidth={120}>
-              <Text class="text-[13px] text-[#20251f]">{ramText}</Text>
+              <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{ramText}</Text>
             </FieldRow>
             <FieldRow label={props.t("setup.gpu")} labelWidth={120}>
-              <Text class="text-[13px] text-[#20251f]">{gpuText}</Text>
+              <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{gpuText}</Text>
             </FieldRow>
           </View>
         </GroupBox>
@@ -856,8 +883,8 @@ export function FirstRunDialog(props: {
               accessibilityLabel={props.t("settings.engine")}
               testID="setup-engine"
             />
-            <View class="rounded-[7px] border border-[#c7d8e8] bg-[#e6eef6] p-2">
-              <Text class="text-[13px] leading-[18px] text-[#24475f]">
+            <View class="rounded-[7px] border border-[#c7d8e8] dark:border-[#334c61] bg-[#e6eef6] dark:bg-[#1f2d3a] p-2">
+              <Text class="text-[13px] leading-[18px] text-[#24475f] dark:text-[#b9d6ee]">
                 {`${props.t("setup.recommended", { model: selectedEngineLabel() })}\n${props.t(
                   recommendation.ocr_reason,
                 )}`}
@@ -884,8 +911,8 @@ export function FirstRunDialog(props: {
                 testID="setup-editor-model"
               />
             </FieldRow>
-            <View class="rounded-[7px] border border-[#c7d8e8] bg-[#e6eef6] p-2">
-              <Text class="text-[13px] leading-[18px] text-[#24475f]">
+            <View class="rounded-[7px] border border-[#c7d8e8] dark:border-[#334c61] bg-[#e6eef6] dark:bg-[#1f2d3a] p-2">
+              <Text class="text-[13px] leading-[18px] text-[#24475f] dark:text-[#b9d6ee]">
                 {`${props.t("setup.recommended", { model: selectedEditorLabel() })}\n${props.t(
                   recommendation.editor_reason,
                 )}`}
@@ -901,7 +928,7 @@ export function FirstRunDialog(props: {
           />
           <View class="flex-1" />
         </View>
-        <Text class="text-[12px] text-[#6a6356]">{props.t("setup.models_hint")}</Text>
+        <Text class="text-[12px] text-[#6a6356] dark:text-[#a09a8c]">{props.t("setup.models_hint")}</Text>
       </DialogBox>
   );
 }

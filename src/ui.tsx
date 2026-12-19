@@ -2,62 +2,11 @@ import { Scroll, Text, View } from "nsh";
 import type { Modifiers } from "nsh";
 import { Button, Checkbox, Dialog, Input, Progress, Radio, Select, Tooltip } from "nsh/base";
 
-export const C = {
-  bg: "#f4f1ea",
-  ink: "#20251f",
-  groupBg: "#fffdf8",
-  groupBorder: "#d8d2c4",
-  groupTitle: "#4f493d",
-  buttonBg: "#fffdf8",
-  buttonBorder: "#c9c2b3",
-  buttonHover: "#f2eee5",
-  buttonActive: "#e8e2d4",
-  buttonDisabledBg: "#f0ede5",
-  buttonDisabledBorder: "#dfd9cb",
-  buttonDisabledText: "#9a9488",
-  primaryBg: "#2b5f94",
-  primaryBorder: "#244f7c",
-  primaryHover: "#244f7c",
-  primaryActive: "#1c3f64",
-  primaryDisabledBg: "#c9d6e2",
-  inputBorder: "#cfc8b8",
-  inputBg: "#ffffff",
-  focus: "#2b5f94",
-  hint: "#6a6356",
-  chipBg: "#e6eef6",
-  chipBorder: "#c7d8e8",
-  chipText: "#24475f",
-  recommendationBg: "#e6eef6",
-  recommendationBorder: "#c7d8e8",
-  stageBg: "#fbf9f4",
-  stageBorder: "#e3ded1",
-  stageText: "#3f3a31",
-  stageWorkingBg: "#eef4fa",
-  stageWorkingBorder: "#c7d8e8",
-  stageWorkingText: "#24475f",
-  stageOkBg: "#edf6ea",
-  stageOkBorder: "#bfd7b7",
-  stageOkText: "#2e5b25",
-  stageErrorBg: "#fbeeea",
-  stageErrorBorder: "#e6c2b8",
-  stageErrorText: "#9b342b",
-  stepIdleBg: "#eee9dd",
-  stepIdleBorder: "#ddd6c7",
-  stepActiveBg: "#e6eef6",
-  stepDoneBg: "#edf6ea",
-  stepDoneBorder: "#bfd7b7",
-  tabBg: "#ebe6da",
-  progressTrack: "#ede9df",
-  queue: "#3e6b35",
-  selected: "#dbe9f4",
-  alternating: "#f7f4ec",
-};
-
 export function tooltipNode(text?: string) {
   if (!text) return undefined;
   return (
-    <Tooltip class="max-w-[340px] rounded-md border border-[#d8d2c4] bg-[#fffdf8] px-2 py-1 shadow-md">
-      <Text class="text-[12px] text-[#20251f]">{text}</Text>
+    <Tooltip class="max-w-[340px] rounded-md border border-[#d8d2c4] dark:border-[#353b32] bg-[#fffdf8] dark:bg-[#1d211c] px-2 py-1 shadow-md">
+      <Text class="text-[12px] text-[#20251f] dark:text-[#e8e6df]">{text}</Text>
     </Tooltip>
   );
 }
@@ -75,8 +24,8 @@ export function QtButton(props: {
   accessibilityLabel?: string;
 }) {
   const base = props.primary
-    ? "rounded-[6px] border border-[#244f7c] bg-[#2b5f94] px-3.5 py-1 font-bold text-white hover:bg-[#244f7c] active:bg-[#1c3f64] disabled:border-[#c9d6e2] disabled:bg-[#c9d6e2] disabled:text-[#f5f7fa]"
-    : "rounded-[6px] border border-[#c9c2b3] bg-[#fffdf8] px-2.5 py-1 font-medium text-[#20251f] hover:bg-[#f2eee5] hover:border-[#b5ad9c] active:bg-[#e8e2d4] disabled:border-[#dfd9cb] disabled:bg-[#f0ede5] disabled:text-[#9a9488]";
+    ? "rounded-[6px] border border-[#244f7c] dark:border-[#3f73b0] bg-[#2b5f94] dark:bg-[#4f86c6] px-3.5 py-1 font-bold text-white hover:bg-[#244f7c] dark:hover:bg-[#5d93d2] active:bg-[#1c3f64] dark:active:bg-[#3f73b0] disabled:border-[#c9d6e2] dark:disabled:border-[#2c3d4e] disabled:bg-[#c9d6e2] dark:disabled:bg-[#2c3d4e] disabled:text-[#f5f7fa] dark:disabled:text-[#8a9bad]"
+    : "rounded-[6px] border border-[#c9c2b3] dark:border-[#3d4439] bg-[#fffdf8] dark:bg-[#1d211c] px-2.5 py-1 font-medium text-[#20251f] dark:text-[#e8e6df] hover:bg-[#f2eee5] dark:hover:bg-[#2f352c] hover:border-[#b5ad9c] dark:hover:border-[#4a5245] active:bg-[#e8e2d4] dark:active:bg-[#383f34] disabled:border-[#dfd9cb] dark:disabled:border-[#2e332c] disabled:bg-[#f0ede5] dark:disabled:bg-[#1f231e] disabled:text-[#9a9488] dark:disabled:text-[#777d72]";
   return (
     <Button
       onPress={props.onPress}
@@ -87,7 +36,7 @@ export function QtButton(props: {
       tooltip={tooltipNode(props.tooltip)}
       accessibilityLabel={props.accessibilityLabel ?? props.label}
     >
-      {props.children ?? <Text class={`text-[13px] ${props.primary ? "font-bold text-white" : "text-[#20251f]"}`}>{props.label ?? ""}</Text>}
+      {props.children ?? <Text class={`text-[13px] ${props.primary ? "font-bold text-white" : "text-[#20251f] dark:text-[#e8e6df]"}`}>{props.label ?? ""}</Text>}
     </Button>
   );
 }
@@ -108,7 +57,7 @@ export function QtInput(props: {
   onSubmit?: () => void;
 }) {
   const base =
-    "rounded-[5px] border border-[#cfc8b8] bg-white px-1.5 py-0.5 text-[13px] text-[#20251f] placeholder:text-[#9a9488] focus:border-[#2b5f94]";
+    "rounded-[5px] border border-[#cfc8b8] dark:border-[#3b4238] bg-white dark:bg-[#1a1e19] px-1.5 py-0.5 text-[13px] text-[#20251f] dark:text-[#e8e6df] placeholder:text-[#9a9488] dark:placeholder:text-[#777d72] focus:border-[#2b5f94] dark:focus:border-[#6ea3df]";
   return (
     <Input
       value={props.value}
@@ -146,14 +95,14 @@ export function QtSelect(props: {
   const selected = () => props.items.find((item) => item.value === props.value);
   const trigger =
     props.disabled ? (
-      <View class="w-full flex-row items-center justify-between rounded-[5px] border border-[#dfd9cb] bg-[#f0ede5] px-1.5 py-1 opacity-70">
-        <Text class="text-[13px] text-[#9a9488]">{selected()?.title ?? props.value}</Text>
-        <Text class="text-[12px] text-[#9a9488]">▾</Text>
+      <View class="w-full flex-row items-center justify-between rounded-[5px] border border-[#dfd9cb] dark:border-[#2e332c] bg-[#f0ede5] dark:bg-[#1f231e] px-1.5 py-1 opacity-70">
+        <Text class="text-[13px] text-[#9a9488] dark:text-[#777d72]">{selected()?.title ?? props.value}</Text>
+        <Text class="text-[12px] text-[#9a9488] dark:text-[#777d72]">▾</Text>
       </View>
     ) : (
-      <View class="w-full flex-row items-center justify-between rounded-[5px] border border-[#cfc8b8] bg-white px-1.5 py-1">
-        <Text class="text-[13px] text-[#20251f]">{selected()?.title ?? props.value}</Text>
-        <Text class="text-[12px] text-[#4f493d]">▾</Text>
+      <View class="w-full flex-row items-center justify-between rounded-[5px] border border-[#cfc8b8] dark:border-[#3b4238] bg-white dark:bg-[#1a1e19] px-1.5 py-1">
+        <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{selected()?.title ?? props.value}</Text>
+        <Text class="text-[12px] text-[#4f493d] dark:text-[#b9b4a7]">▾</Text>
       </View>
     );
   return (
@@ -168,9 +117,9 @@ export function QtSelect(props: {
       trigger={trigger}
       class={`w-full ${props.class ?? ""}`}
       style={props.style}
-      popupClass="rounded-[6px] border border-[#d8d2c4] bg-[#fffdf8] p-1 shadow-md"
+      popupClass="rounded-[6px] border border-[#d8d2c4] dark:border-[#353b32] bg-[#fffdf8] dark:bg-[#1d211c] p-1 shadow-md"
       listClass="max-h-[320px]"
-      itemClass="rounded-[4px] px-2 py-1 text-[13px] text-[#20251f] focus:bg-[#e6eef6] selected:bg-[#dbe9f4]"
+      itemClass="rounded-[4px] px-2 py-1 text-[13px] text-[#20251f] dark:text-[#e8e6df] focus:bg-[#e6eef6] dark:focus:bg-[#1f2d3a] selected:bg-[#dbe9f4] dark:selected:bg-[#263c4f]"
     />
   );
 }
@@ -192,12 +141,12 @@ export function QtCheckbox(props: {
       testID={props.testID}
       tooltip={tooltipNode(props.tooltip)}
       class={`flex-row items-center gap-1.5 ${props.disabled ? "opacity-60" : ""} ${props.class ?? ""}`}
-      indicatorClass="h-4 w-4 items-center justify-center rounded-[3px] border border-[#c9c2b3] bg-white checked:border-[#2b5f94] checked:bg-[#2b5f94]"
+      indicatorClass="h-4 w-4 items-center justify-center rounded-[3px] border border-[#c9c2b3] dark:border-[#3d4439] bg-white dark:bg-[#1a1e19] checked:border-[#2b5f94] dark:checked:border-[#4f86c6] checked:bg-[#2b5f94] dark:checked:bg-[#4f86c6]"
       indicator={
         props.checked ? <Text class="text-[11px] font-bold text-white">✓</Text> : undefined
       }
     >
-      <Text class="text-[13px] text-[#20251f]">{props.label}</Text>
+      <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{props.label}</Text>
     </Checkbox>
   );
 }
@@ -218,10 +167,10 @@ export function QtRadio(props: {
       testID={props.testID}
       class={`group flex-row items-center gap-1.5 ${props.disabled ? "opacity-60" : ""} ${props.class ?? ""}`}
     >
-      <View class="h-3.5 w-3.5 items-center justify-center rounded-full border border-[#c9c2b3] bg-white group-checked:border-[#2b5f94]">
-        <View class="h-1.5 w-1.5 rounded-full bg-[#2b5f94] opacity-0 group-checked:opacity-100" />
+      <View class="h-3.5 w-3.5 items-center justify-center rounded-full border border-[#c9c2b3] dark:border-[#3d4439] bg-white dark:bg-[#1a1e19] group-checked:border-[#2b5f94] dark:group-checked:border-[#4f86c6]">
+        <View class="h-1.5 w-1.5 rounded-full bg-[#2b5f94] dark:bg-[#4f86c6] opacity-0 group-checked:opacity-100" />
       </View>
-      <Text class="text-[13px] text-[#20251f]">{props.label}</Text>
+      <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{props.label}</Text>
     </Radio>
   );
 }
@@ -241,8 +190,8 @@ export function QtProgress(props: {
       accessibilityLabel={props.accessibilityLabel}
       testID={props.testID}
       class={props.class}
-      trackClass="h-[9px] overflow-hidden rounded-[4px] border border-[#d8d2c4] bg-[#ede9df]"
-      indicatorClass={`h-full rounded-[3px] ${props.queue ? "bg-[#3e6b35]" : "bg-[#2b5f94]"}`}
+      trackClass="h-[9px] overflow-hidden rounded-[4px] border border-[#d8d2c4] dark:border-[#353b32] bg-[#ede9df] dark:bg-[#2b3029]"
+      indicatorClass={`h-full rounded-[3px] ${props.queue ? "bg-[#3e6b35] dark:bg-[#78b86c]" : "bg-[#2b5f94] dark:bg-[#4f86c6]"}`}
     />
   );
 }
@@ -271,8 +220,8 @@ export function GroupBox(props: {
 }) {
   const borderClass = () =>
     props.dropActive
-      ? "border-2 border-[#2b5f94] bg-[#eef4fa]"
-      : "border border-[#d8d2c4] bg-[#fffdf8]";
+      ? "border-2 border-[#2b5f94] dark:border-[#4f86c6] bg-[#eef4fa] dark:bg-[#1c2834]"
+      : "border border-[#d8d2c4] dark:border-[#353b32] bg-[#fffdf8] dark:bg-[#1d211c]";
   return (
     <View
       class={`rounded-[8px] p-2 pt-1.5 ${borderClass()} ${props.class ?? ""}`}
@@ -282,7 +231,7 @@ export function GroupBox(props: {
       onFileDragLeave={props.onFileDragLeave}
       onFileDrop={props.onFileDrop}
     >
-      <Text class="mb-1 text-[13px] font-semibold text-[#4f493d]">{props.title}</Text>
+      <Text class="mb-1 text-[13px] font-semibold text-[#4f493d] dark:text-[#b9b4a7]">{props.title}</Text>
       {props.children}
     </View>
   );
@@ -297,7 +246,7 @@ export function FieldRow(props: {
   return (
     <View class="flex-row items-start gap-3">
       <View style={{ width: props.labelWidth ?? 132, paddingTop: 5 }}>
-        <Text class="text-[13px] text-[#20251f]" tooltip={tooltipNode(props.labelTooltip)}>
+        <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]" tooltip={tooltipNode(props.labelTooltip)}>
           {props.label}
         </Text>
       </View>
@@ -322,7 +271,7 @@ export function HintList(props: {
 }) {
   return (
     <View
-      class={`relative flex-1 overflow-hidden rounded-[5px] border border-[#cfc8b8] bg-white ${props.class ?? ""}`}
+      class={`relative flex-1 overflow-hidden rounded-[5px] border border-[#cfc8b8] dark:border-[#3b4238] bg-white dark:bg-[#1a1e19] ${props.class ?? ""}`}
       style={props.style}
       testID={props.testID}
     >
@@ -339,13 +288,13 @@ export function HintList(props: {
                     onPress={(event) => props.onSelect(row.id, event.modifiers)}
                     class={`px-2 py-1 ${
                       selected
-                        ? "bg-[#dbe9f4]"
+                        ? "bg-[#dbe9f4] dark:bg-[#263c4f]"
                         : index() % 2 === 1
-                          ? "bg-[#f7f4ec]"
-                          : "bg-white"
+                          ? "bg-[#f7f4ec] dark:bg-[#1a1e19]"
+                          : "bg-white dark:bg-[#1a1e19]"
                     }`}
                   >
-                    <Text class="text-[13px] text-[#20251f]">{row.label}</Text>
+                    <Text class="text-[13px] text-[#20251f] dark:text-[#e8e6df]">{row.label}</Text>
                   </View>
                 );
               }}
@@ -354,7 +303,7 @@ export function HintList(props: {
         }
       >
         <View class="flex-1 items-center justify-center p-3">
-          <Text class="text-center text-[13px] text-[#6a6356]">{props.hint}</Text>
+          <Text class="text-center text-[13px] text-[#6a6356] dark:text-[#a09a8c]">{props.hint}</Text>
         </View>
       </If>
     </View>
@@ -382,10 +331,10 @@ export function DialogBox(props: {
       }}
       closeOnEscape={props.closeOnEscape ?? true}
       closeOnBackdropPress={props.closeOnBackdropPress ?? true}
-      backdropClass="bg-black/40"
+      backdropClass="bg-black/40 dark:bg-black/60"
       accessibilityLabel={props.title}
       testID={props.testID}
-      class="m-auto gap-2 rounded-[8px] border border-[#d8d2c4] bg-[#f4f1ea] p-3 shadow-2xl"
+      class="m-auto gap-2 rounded-[8px] border border-[#d8d2c4] dark:border-[#353b32] bg-[#f4f1ea] dark:bg-[#151814] p-3 shadow-2xl"
       style={{
         width: props.width ?? 600,
         height: props.height ?? 600,
@@ -393,8 +342,8 @@ export function DialogBox(props: {
         maxHeight: "90%",
       }}
     >
-      <Text class="text-[16px] font-semibold text-[#20251f]">{props.title}</Text>
-      <Scroll style={{ flex: 1 }} class="rounded-[6px] border border-[#e3ded1] bg-[#fbf9f4] p-2">
+      <Text class="text-[16px] font-semibold text-[#20251f] dark:text-[#e8e6df]">{props.title}</Text>
+      <Scroll style={{ flex: 1 }} class="rounded-[6px] border border-[#e3ded1] dark:border-[#32382f] bg-[#fbf9f4] dark:bg-[#1b1f1a] p-2">
         <View class="gap-2">{props.children}</View>
       </Scroll>
       <View class="flex-row items-center gap-2">{props.footer ? props.footer() : null}</View>

@@ -4,6 +4,7 @@
   "version": "0.0.1",
   "build": 1,
   "icon": "icon.png",
+  "appearance": "system",
   "window": {
     "defaultSize": {
       "width": 1440,

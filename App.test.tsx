@@ -115,3 +115,32 @@ test("shows the first-run setup dialog on a fresh profile", async () => {
   expect(app.texts()).not.toContain(polish ? "Witamy w skanLLM" : "Welcome to skanLLM");
   expect(app.storage().setup_done).toBe("true");
 });
+test("detects the system appearance and persists the theme preference", async () => {
+  const app = await openMain();
+  await app.setColorScheme("dark");
+  await app.press("Ustawienia");
+  expect(app.texts()).toContain("Motyw");
+  await app.press("id:settings-theme");
+  expect(app.texts()).toContain("Systemowy");
+  expect(app.texts()).toContain("Jasny");
+  expect(app.texts()).toContain("Ciemny");
+  await app.press("Ciemny");
+  await app.press("id:settings-save");
+  const saved = JSON.parse(app.storage().settings);
+  expect(saved.theme).toBe("dark");
+});
+
+test("restores the previous theme when settings are cancelled", async () => {
+  const app = await openMain();
+  await app.press("Ustawienia");
+  await app.press("id:settings-theme");
+  await app.press("Ciemny");
+  await app.press("id:settings-close");
+  expect(JSON.parse(app.storage().settings).theme).toBeUndefined();
+  await app.press("Ustawienia");
+  await app.press("id:settings-theme");
+  await app.press("Systemowy");
+  await app.press("id:settings-save");
+  expect(JSON.parse(app.storage().settings).theme).toBe("system");
+});
+

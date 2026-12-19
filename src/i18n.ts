@@ -4,8 +4,24 @@ import process from "process";
 export type LanguageCode = "pl" | "en";
 
 const EXTRA: Record<LanguageCode, Record<string, string>> = {
-  pl: { "common.yes": "Tak", "common.no": "Nie", "common.ok": "OK" },
-  en: { "common.yes": "Yes", "common.no": "No", "common.ok": "OK" },
+  pl: {
+    "common.yes": "Tak",
+    "common.no": "Nie",
+    "common.ok": "OK",
+    "settings.theme": "Motyw",
+    "settings.theme_system": "Systemowy",
+    "settings.theme_light": "Jasny",
+    "settings.theme_dark": "Ciemny",
+  },
+  en: {
+    "common.yes": "Yes",
+    "common.no": "No",
+    "common.ok": "OK",
+    "settings.theme": "Theme",
+    "settings.theme_system": "System default",
+    "settings.theme_light": "Light",
+    "settings.theme_dark": "Dark",
+  },
 };
 
 export const AVAILABLE_LANGUAGES: { code: LanguageCode; name: string }[] = [

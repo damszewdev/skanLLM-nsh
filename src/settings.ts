@@ -1,5 +1,5 @@
 import { Storage } from "nsh";
-import type { DocumentMetadata, Fixes, InfoPayload, Settings } from "./types";
+import type { DocumentMetadata, Fixes, InfoPayload, Settings, ThemePreference } from "./types";
 import type { Translate } from "./i18n";
 
 export const SURYA_MODEL = "hf://datalab-to/surya-ocr-2.5-gguf:Q8_0";
@@ -108,6 +108,7 @@ export function defaultSettings(): Settings {
     repair_empty: true,
     notifications: true,
     language: "system",
+    theme: "system",
     fixes: defaultFixes(),
   };
 }
@@ -208,6 +209,8 @@ export async function loadSettings(info: InfoPayload): Promise<Settings> {
   if (!info.engines.some((item) => item.key === engine)) engine = "surya";
   let language = String(value("language", defaults.language));
   if (!["system", "pl", "en"].includes(language)) language = "system";
+  let theme = String(value("theme", defaults.theme));
+  if (!["system", "light", "dark"].includes(theme)) theme = "system";
   let flowModel = String(value("flow_model", defaults.flow_model));
   if (!info.editors.some((item) => item.key === flowModel)) flowModel = info.default_editor || DEFAULT_EDITOR_MODEL;
   const clamp = (raw: unknown, low: number, high: number, fallback: number): number => {
@@ -232,6 +235,7 @@ export async function loadSettings(info: InfoPayload): Promise<Settings> {
     repair_empty: asBool(value("repair_empty", defaults.repair_empty)),
     notifications: asBool(value("notifications", defaults.notifications)),
     language,
+    theme: theme as ThemePreference,
     fixes,
   };
 }

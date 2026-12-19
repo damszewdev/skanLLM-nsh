@@ -17,6 +17,8 @@ export interface Fixes {
 
 export type FixKey = keyof Fixes;
 
+export type ThemePreference = "system" | "light" | "dark";
+
 export interface Settings {
   engine: string;
   model: string;
@@ -34,6 +36,7 @@ export interface Settings {
   repair_empty: boolean;
   notifications: boolean;
   language: string;
+  theme: ThemePreference;
   fixes: Fixes;
 }
 
