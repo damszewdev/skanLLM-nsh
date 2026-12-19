@@ -20,6 +20,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Checkout backend
+        uses: actions/checkout@v4
+        with:
+          repository: damszewdev/skanllm
+          ref: main
+          path: backend
+
       - name: Install nsh
         env:
           NSH_VERSION: v0.10.1
@@ -35,6 +42,11 @@ jobs:
           chmod +x "$RUNNER_TEMP/appimagetool/appimagetool"
           echo "NSH_APPIMAGETOOL=$RUNNER_TEMP/appimagetool/appimagetool" >> "$GITHUB_ENV"
 
+      - name: Install DjVuLibre tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends djvulibre-bin
+
       - name: Check app
         run: |
           nsh check
@@ -47,7 +59,7 @@ jobs:
         run: |
           appimage=$(ls dist/skanLLM-*-x86_64.AppImage | head -1)
           test -x "$appimage"
-          test "$(stat -c %s "$appimage")" -gt 10000000
+          test "$(stat -c %s "$appimage")" -gt 100000000
 
       - uses: actions/upload-artifact@v4
         with:

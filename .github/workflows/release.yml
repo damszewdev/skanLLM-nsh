@@ -10,7 +10,37 @@ permissions:
   contents: read
 
 jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout backend
+        uses: actions/checkout@v4
+        with:
+          repository: damszewdev/skanllm
+          ref: main
+          path: backend
+
+      - name: Install DjVuLibre tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends djvulibre-bin
+
+      - name: Build backend bundle
+        run: |
+          sh scripts/build_backend_bundle.sh backend dist/backend-bundle
+          dist/backend-bundle/bin/skanllm info --json >/dev/null
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skanllm-nsh-backend-bundle
+          path: dist/backend-bundle
+          if-no-files-found: error
+          retention-days: 1
+
   gtk:
+    needs: backend
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +52,17 @@ jobs:
           curl -fsSL https://nsh.dev/install.sh | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: skanllm-nsh-backend-bundle
+          path: dist/backend-bundle
+
+      - name: Check backend bundle
+        run: test -x dist/backend-bundle/bin/skanllm
+
       - name: Build Linux GTK package
+        env:
+          SKANLLM_BACKEND_BUNDLE: ${{ github.workspace }}/dist/backend-bundle
         run: sh scripts/build_linux_gtk.sh dist/linux-gtk
 
       - uses: actions/upload-artifact@v4
@@ -32,6 +72,7 @@ jobs:
           if-no-files-found: error
 
   gpui:
+    needs: backend
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,6 +93,14 @@ jobs:
             libzstd-dev libvulkan1 libgtk-3-dev libwebkit2gtk-4.1-dev \
             libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: skanllm-nsh-backend-bundle
+          path: dist/backend-bundle
+
+      - name: Check backend bundle
+        run: test -x dist/backend-bundle/bin/skanllm
+
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
@@ -59,6 +108,8 @@ jobs:
           workspaces: gpui -> target
 
       - name: Build GPUI package
+        env:
+          SKANLLM_BACKEND_BUNDLE: ${{ github.workspace }}/dist/backend-bundle
         run: sh scripts/build_gpui.sh dist/gpui
 
       - uses: actions/upload-artifact@v4
@@ -67,8 +118,8 @@ jobs:
           path: dist/skanLLM-*-linux-x86_64-gpui.tar.gz
           if-no-files-found: error
 
-
   appimage:
+    needs: backend
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -88,7 +139,17 @@ jobs:
           chmod +x "$RUNNER_TEMP/appimagetool/appimagetool"
           echo "NSH_APPIMAGETOOL=$RUNNER_TEMP/appimagetool/appimagetool" >> "$GITHUB_ENV"
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: skanllm-nsh-backend-bundle
+          path: dist/backend-bundle
+
+      - name: Check backend bundle
+        run: test -x dist/backend-bundle/bin/skanllm
+
       - name: Build AppImage
+        env:
+          SKANLLM_BACKEND_BUNDLE: ${{ github.workspace }}/dist/backend-bundle
         run: sh scripts/build_appimage.sh dist/appimage
 
       - uses: actions/upload-artifact@v4
@@ -106,7 +167,18 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          path: dist
+          name: skanllm-nsh-gtk
+          path: dist/skanllm-nsh-gtk
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: skanllm-nsh-gpui
+          path: dist/skanllm-nsh-gpui
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: skanllm-nsh-appimage
+          path: dist/skanllm-nsh-appimage
 
       - name: Collect release files
         run: |
@@ -125,10 +197,10 @@ jobs:
           files: release/*
           generate_release_notes: true
           body: |
-            Release of the skanLLM NativeShell frontend, with Linux GTK, AppImage and GPUI builds.
+            Release of the skanLLM NativeShell frontend, with self-contained Linux GTK, AppImage and GPUI builds.
 
-            - `skanLLM-<version>-linux-x86_64-gtk.tar.gz` — Linux GTK package built with `nsh package --target linux`; desktop entry `Name=skanLLM`, executable `skanLLM` plus the `skanllm-nativeshell` wrapper. Uses the bundled NSH GTK runtime.
-            - `skanLLM-<version>-x86_64.AppImage` — Linux AppImage built with `nsh package --target linux --format appimage`; requires GTK 4 and WebKitGTK installed on the system (the same runtime as the GTK package).
-            - `skanLLM-<version>-linux-x86_64-gpui.tar.gz` — standalone GPUI host embedding the NSH bundle (`nsh-platform-gpui`, `gpui-fast`). Requires a Vulkan driver, Wayland or X11 with libxkbcommon, and fontconfig.
+            - `skanLLM-<version>-linux-x86_64-gtk.tar.gz` — Linux GTK package built with `nsh package --target linux`; desktop entry `Name=skanLLM`, executable `skanLLM` plus the `skanllm-nativeshell` wrapper. Uses the NSH GTK runtime and bundles the backend (`skanllm` CLI, Python runtime, Pandoc, CaesiumCLT, DjVuLibre tools).
+            - `skanLLM-<version>-x86_64.AppImage` — Linux AppImage built with `nsh package --target linux --format appimage`; bundles the backend and NSH runtime, and requires GTK 4 and WebKitGTK installed on the system.
+            - `skanLLM-<version>-linux-x86_64-gpui.tar.gz` — standalone GPUI host embedding the NSH bundle (`nsh-platform-gpui`, `gpui-fast`) and bundling the backend. Requires a Vulkan driver, Wayland or X11 with libxkbcommon, and fontconfig.
 
-            All builds require the `skanllm` backend CLI (0.5.3 or newer from `damszewdev/skanllm`) on `PATH` for OCR, editing, export, models and sessions.
+            All builds are complete applications: no separate `skanllm` backend installation is required. Model weights and optional external engines (Ramalama/Podman) remain host dependencies.

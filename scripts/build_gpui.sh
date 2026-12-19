@@ -5,9 +5,12 @@ version=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["versi
 out=${1:-"$root/dist/gpui"}
 cd "$root"
 
-if ! command -v skanllm >/dev/null 2>&1; then
-	echo "Uwaga: polecenie 'skanllm' nie jest w PATH. Zainstaluj backend skanLLM, inaczej frontend nie uruchomi OCR." >&2
+backend_bundle=${SKANLLM_BACKEND_BUNDLE:-}
+if [ -z "$backend_bundle" ] || [ ! -x "$backend_bundle/bin/skanllm" ]; then
+	backend_bundle="$root/dist/backend-bundle"
+	sh "$root/scripts/build_backend_bundle.sh" "${SKANLLM_BACKEND:-}" "$backend_bundle"
 fi
+backend_bundle=$(CDPATH= cd -- "$backend_bundle" && pwd)
 
 nsh build --release
 mkdir -p "$root/gpui/assets"
@@ -27,7 +30,16 @@ binary="$root/gpui/target/release/skanllm-nativeshell-gpui"
 stage="$out/skanLLM"
 rm -rf "$stage"
 mkdir -p "$stage"
-cp "$binary" "$stage/skanLLM"
+cp "$binary" "$stage/skanLLM-bin"
+cat > "$stage/skanLLM" <<'EOF'
+#!/bin/sh
+set -eu
+here=$(CDPATH= cd -- "$(dirname -- "$(readlink -f "$0")")" && pwd)
+export PATH="$here/backend/bin:$PATH"
+exec "$here/skanLLM-bin" "$@"
+EOF
+chmod +x "$stage/skanLLM"
+cp -a "$backend_bundle" "$stage/backend"
 cp "$root/icon.png" "$stage/com.skanllm.nativeshell.png"
 cat > "$stage/com.skanllm.nativeshell.desktop" <<'EOF'
 [Desktop Entry]
@@ -43,8 +55,11 @@ EOF
 cat > "$stage/README.txt" <<'EOF'
 skanLLM NativeShell GPUI build
 
+The bundled backend (skanllm CLI, Python runtime, Pandoc, CaesiumCLT and
+DjVuLibre tools) is included in ./backend; no separate backend install is
+needed.
+
 Requires:
-- the skanllm backend CLI (new backend with run/info/files/metadata/session/workflow commands) on PATH
 - Linux with Vulkan driver, Wayland or X11 with libxkbcommon, fontconfig
 
 Run:

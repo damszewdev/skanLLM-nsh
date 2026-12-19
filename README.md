@@ -3,7 +3,8 @@
 Full NativeShell (NSH) port of the Qt frontend for the minimal `skanllm`
 backend CLI. It keeps the menu display name **skanLLM** and drives OCR,
 editing, export, models, sessions and workflow recovery through the backend
-package instead of embedding Python or PySide6.
+CLI. Release builds (Linux GTK, AppImage and GPUI) bundle the backend, its
+Python runtime and helper tools so each is one complete application.
 
 Backend repository: [`damszewdev/skanllm`](https://github.com/damszewdev/skanllm)
 Qt frontend: [`damszewdev/skanllm-qt`](https://github.com/damszewdev/skanllm-qt)
@@ -30,8 +31,9 @@ Qt frontend: [`damszewdev/skanllm-qt`](https://github.com/damszewdev/skanllm-qt)
 
 ## Requirements
 
-- Python backend installed with the `skanllm` command on `PATH` (new backend
-  CLI with `run`, `info`, `files`, `metadata`, `session`, `workflow`):
+- For source development (`nsh run`, `nsh test`): Python backend installed
+  with the `skanllm` command on `PATH` (new backend CLI with `run`, `info`,
+  `files`, `metadata`, `session`, `workflow`):
 
 ```bash
 git clone https://github.com/damszewdev/skanllm.git
@@ -41,6 +43,12 @@ python3 -m venv .venv
 export PATH="$PWD/.venv/bin:$PATH"
 ```
 
+- For packaged builds: a backend source checkout (sibling `../skanllm` or
+  `../skanLLM`, `backend/`, or `SKANLLM_BACKEND=/path/to/skanllm`).
+  `scripts/build_backend_bundle.sh` builds the bundled backend (Python
+  runtime, `skanllm` CLI, Pandoc, CaesiumCLT and DjVuLibre tools); no host
+  `skanllm` installation is needed at runtime. A prebuilt bundle can be
+  reused through `SKANLLM_BACKEND_BUNDLE=/path/to/backend-bundle`.
 - Linux: `zenity` or `kdialog` for native pickers, `xdg-open` for opening
   files/folders, `notify-send` or NSH notifications for notifications.
 - GPUI host on Linux also needs a Vulkan driver (and X11/Wayland with
@@ -58,7 +66,7 @@ nsh run --target gpui --background
 
 `nsh run --target gpui` is the GPUI development host. The standalone GPUI build
 embeds the NSH bundle in the Rust wrapper under `gpui/` (`nsh-platform-gpui`,
-`gpui-fast`):
+`gpui-fast`) and includes the bundled backend:
 
 ```bash
 sh scripts/build_gpui.sh
@@ -66,7 +74,8 @@ sh scripts/build_gpui.sh
 ```
 
 `nsh package --target gpui` itself is refused by NSH; the wrapper is the
-distributable GPUI app. It needs Vulkan, Wayland/X11 with libxkbcommon and
+distributable GPUI app. The archive is self-contained (no separate `skanllm`
+install is needed) and needs Vulkan, Wayland/X11 with libxkbcommon and
 fontconfig.
 
 ## Linux GTK build
@@ -76,11 +85,14 @@ sh scripts/build_linux_gtk.sh
 # output: dist/linux-gtk/skanLLM/ (directory + tar.gz)
 ```
 
-The script runs `nsh package --target linux`, copies the
-`skanllm-nativeshell` wrapper and creates
+The script builds the backend bundle with `scripts/build_backend_bundle.sh`,
+runs `nsh package --target linux`, adds the bundled `backend/` and wrapper,
+copies the `skanllm-nativeshell` wrapper and creates
 `dist/skanLLM-<version>-linux-x86_64-gtk.tar.gz`. The generated desktop entry
-has `Name=skanLLM` and `Exec=skanLLM`. The packaged app needs the `skanllm`
-backend CLI on `PATH` at runtime.
+has `Name=skanLLM` and `Exec=skanLLM`; `skanLLM` is a launcher that puts the
+bundled backend on `PATH`. The package is self-contained (backend CLI, Python
+runtime, Pandoc, CaesiumCLT, DjVuLibre tools) and needs no separate `skanllm`
+installation.
 
 AppImage build (needs `appimagetool` on `PATH` or `NSH_APPIMAGETOOL`):
 
@@ -89,10 +101,15 @@ sh scripts/build_appimage.sh
 # output: dist/skanLLM-<version>-x86_64.AppImage
 ```
 
+`build_appimage.sh` builds the same backend bundle, injects it into the NSH
+AppDir before `appimagetool` runs, and verifies the bundled `skanllm info
+--json`. The AppImage is self-contained and, like the GTK package, uses the
+host GTK 4/WebKitGTK runtime.
+
 GitHub Actions workflow [`.github/workflows/appimage.yml`](.github/workflows/appimage.yml)
-builds the AppImage on pushes/PRs; the release workflow attaches it to `v*`
-releases. Like the GTK package, the AppImage uses the host GTK 4/WebKitGTK
-runtime and needs the `skanllm` backend CLI on `PATH`.
+checks out the backend from `damszewdev/skanllm`, builds the AppImage on
+pushes/PRs, and the release workflow attaches self-contained GTK, AppImage and
+GPUI builds to `v*` releases.
 
 ## Tests
 

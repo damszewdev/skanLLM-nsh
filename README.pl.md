@@ -2,8 +2,9 @@
 
 Pełny port frontendu Qt do NativeShell (NSH) dla minimalnego backendu
 `skanllm`. Nazwa w menu programów to **skanLLM**; aplikacja steruje OCR,
-redakcją, eksportem, modelami, sesjami i odzyskiwaniem przez CLI backendu,
-bez wbudowywania Pythona ani PySide6.
+redakcją, eksportem, modelami, sesjami i odzyskiwaniem przez CLI backendu.
+Wydania (Linux GTK, AppImage i GPUI) zawierają backend, jego runtime Pythona
+oraz narzędzia pomocnicze, więc każda paczka jest jedną kompletną aplikacją.
 
 Backend: [`damszewdev/skanllm`](https://github.com/damszewdev/skanllm)
 Frontend Qt: [`damszewdev/skanllm-qt`](https://github.com/damszewdev/skanllm-qt)
@@ -32,8 +33,9 @@ Frontend Qt: [`damszewdev/skanllm-qt`](https://github.com/damszewdev/skanllm-qt)
 
 ## Wymagania
 
-- Backend Pythona z poleceniem `skanllm` w `PATH` (nowe CLI z `run`, `info`,
-  `files`, `metadata`, `session`, `workflow`):
+- Do pracy nad źródłami (`nsh run`, `nsh test`): backend Pythona z poleceniem
+  `skanllm` w `PATH` (nowe CLI z `run`, `info`, `files`, `metadata`, `session`,
+  `workflow`):
 
 ```bash
 git clone https://github.com/damszewdev/skanllm.git
@@ -43,6 +45,12 @@ python3 -m venv .venv
 export PATH="$PWD/.venv/bin:$PATH"
 ```
 
+- Do budowy paczek: repozytorium backendu (sąsiad `../skanllm` lub
+  `../skanLLM`, katalog `backend/` albo `SKANLLM_BACKEND=/ścieżka/do/skanllm`).
+  `scripts/build_backend_bundle.sh` buduje dołączony backend (runtime Pythona,
+  CLI `skanllm`, Pandoc, CaesiumCLT i narzędzia DjVuLibre); uruchomiona paczka
+  nie wymaga `skanllm` w systemowym `PATH`. Gotowy bundle można podać przez
+  `SKANLLM_BACKEND_BUNDLE=/ścieżka/do/backend-bundle`.
 - Linux: `zenity` lub `kdialog` do wyboru plików, `xdg-open` do otwierania
   plików/folderów, `notify-send` lub powiadomienia NSH.
 - Host GPUI na Linuxie wymaga sterownika Vulkan (oraz X11/Wayland z
@@ -60,7 +68,7 @@ nsh run --target gpui --background
 
 `nsh run --target gpui` to host deweloperski GPUI. Samodzielny build GPUI
 osadza bundle NSH w wrapperze Rust w `gpui/` (`nsh-platform-gpui`,
-`gpui-fast`):
+`gpui-fast`) i dołącza backend:
 
 ```bash
 sh scripts/build_gpui.sh
@@ -68,7 +76,8 @@ sh scripts/build_gpui.sh
 ```
 
 `nsh package --target gpui` jest odrzucane przez NSH; wrapper jest
-dystrybuowalną aplikacją GPUI. Wymaga Vulkan, Wayland/X11 z libxkbcommon oraz
+dystrybuowalną aplikacją GPUI. Archiwum jest samowystarczalne (nie wymaga
+osobnej instalacji `skanllm`) i wymaga Vulkan, Wayland/X11 z libxkbcommon oraz
 fontconfig.
 
 ## Build Linux GTK
@@ -78,10 +87,13 @@ sh scripts/build_linux_gtk.sh
 # wynik: dist/linux-gtk/skanLLM/ (katalog + tar.gz)
 ```
 
-Skrypt uruchamia `nsh package --target linux`, kopiuje wrapper
-`skanllm-nativeshell` i tworzy
+Skrypt buduje bundle backendu przez `scripts/build_backend_bundle.sh`,
+uruchamia `nsh package --target linux`, dodaje `backend/` i wrapper, kopiuje
+wrapper `skanllm-nativeshell` i tworzy
 `dist/skanLLM-<wersja>-linux-x86_64-gtk.tar.gz`. Wpis w menu ma `Name=skanLLM`
-oraz `Exec=skanLLM`. Spakowana aplikacja wymaga polecenia `skanllm` w `PATH`.
+oraz `Exec=skanLLM`; `skanLLM` to launcher ustawiający `PATH` na dołączony
+backend. Paczka jest samowystarczalna (CLI backendu, runtime Pythona, Pandoc,
+CaesiumCLT, narzędzia DjVuLibre) i nie wymaga osobnej instalacji `skanllm`.
 
 Build AppImage (wymaga `appimagetool` w `PATH` albo `NSH_APPIMAGETOOL`):
 
@@ -90,10 +102,15 @@ sh scripts/build_appimage.sh
 # wynik: dist/skanLLM-<wersja>-x86_64.AppImage
 ```
 
+`build_appimage.sh` buduje ten sam bundle backendu, wstrzykuje go do AppDir
+NSH przed uruchomieniem `appimagetool` i sprawdza dołączone `skanllm info
+--json`. AppImage jest samowystarczalny i podobnie jak paczka GTK korzysta z
+systemowego GTK 4/WebKitGTK.
+
 Workflow GitHub Actions [`.github/workflows/appimage.yml`](.github/workflows/appimage.yml)
-buduje AppImage przy push/PR; workflow wydania dołącza go do wydań `v*`.
-Podobnie jak paczka GTK, AppImage korzysta z systemowego GTK 4/WebKitGTK i
-wymaga polecenia `skanllm` w `PATH`.
+pobiera backend z `damszewdev/skanllm` i buduje AppImage przy push/PR;
+workflow wydania dołącza samowystarczalne paczki GTK, AppImage i GPUI do
+wydań `v*`.
 
 ## Testy
 
