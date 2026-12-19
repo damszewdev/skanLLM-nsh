@@ -82,6 +82,18 @@ The script runs `nsh package --target linux`, copies the
 has `Name=skanLLM` and `Exec=skanLLM`. The packaged app needs the `skanllm`
 backend CLI on `PATH` at runtime.
 
+AppImage build (needs `appimagetool` on `PATH` or `NSH_APPIMAGETOOL`):
+
+```bash
+sh scripts/build_appimage.sh
+# output: dist/skanLLM-<version>-x86_64.AppImage
+```
+
+GitHub Actions workflow [`.github/workflows/appimage.yml`](.github/workflows/appimage.yml)
+builds the AppImage on pushes/PRs; the release workflow attaches it to `v*`
+releases. Like the GTK package, the AppImage uses the host GTK 4/WebKitGTK
+runtime and needs the `skanllm` backend CLI on `PATH`.
+
 ## Tests
 
 ```bash

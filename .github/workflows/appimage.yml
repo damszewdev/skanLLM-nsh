@@ -1,0 +1,57 @@
+name: Build AppImage
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appimage-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install nsh
+        env:
+          NSH_VERSION: v0.10.1
+        run: |
+          curl -fsSL https://nsh.dev/install.sh | sh
+          echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
+
+      - name: Install appimagetool
+        run: |
+          mkdir -p "$RUNNER_TEMP/appimagetool"
+          curl -fsSL -o "$RUNNER_TEMP/appimagetool/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/appimagetool/appimagetool"
+          echo "NSH_APPIMAGETOOL=$RUNNER_TEMP/appimagetool/appimagetool" >> "$GITHUB_ENV"
+
+      - name: Check app
+        run: |
+          nsh check
+          nsh test
+
+      - name: Build AppImage
+        run: sh scripts/build_appimage.sh dist/appimage
+
+      - name: Verify AppImage
+        run: |
+          appimage=$(ls dist/skanLLM-*-x86_64.AppImage | head -1)
+          test -x "$appimage"
+          test "$(stat -c %s "$appimage")" -gt 10000000
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skanllm-nsh-appimage
+          path: dist/skanLLM-*-x86_64.AppImage
+          if-no-files-found: error
+          retention-days: 30

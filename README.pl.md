@@ -83,6 +83,18 @@ Skrypt uruchamia `nsh package --target linux`, kopiuje wrapper
 `dist/skanLLM-<wersja>-linux-x86_64-gtk.tar.gz`. Wpis w menu ma `Name=skanLLM`
 oraz `Exec=skanLLM`. Spakowana aplikacja wymaga polecenia `skanllm` w `PATH`.
 
+Build AppImage (wymaga `appimagetool` w `PATH` albo `NSH_APPIMAGETOOL`):
+
+```bash
+sh scripts/build_appimage.sh
+# wynik: dist/skanLLM-<wersja>-x86_64.AppImage
+```
+
+Workflow GitHub Actions [`.github/workflows/appimage.yml`](.github/workflows/appimage.yml)
+buduje AppImage przy push/PR; workflow wydania dołącza go do wydań `v*`.
+Podobnie jak paczka GTK, AppImage korzysta z systemowego GTK 4/WebKitGTK i
+wymaga polecenia `skanllm` w `PATH`.
+
 ## Testy
 
 ```bash
