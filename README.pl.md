@@ -1,27 +1,101 @@
 # skanLLM — frontend NativeShell
 
-Desktopowy frontend NativeShell (NSH) dla minimalnego backendu `skanllm`. Nazwa
-w menu programów to **skanLLM**; aplikacja wywołuje backend zamiast wbudowywać
-logikę OCR. Backend mieszka w osobnym repozytorium
-[`damszewdev/skanllm`](https://github.com/damszewdev/skanllm), a frontend Qt w
-[`damszewdev/skanllm-qt`](https://github.com/damszewdev/skanllm-qt).
+Pełny port frontendu Qt do NativeShell (NSH) dla minimalnego backendu
+`skanllm`. Nazwa w menu programów to **skanLLM**; aplikacja steruje OCR,
+redakcją, eksportem, modelami, sesjami i odzyskiwaniem przez CLI backendu,
+bez wbudowywania Pythona ani PySide6.
+
+Backend: [`damszewdev/skanllm`](https://github.com/damszewdev/skanllm)
+Frontend Qt: [`damszewdev/skanllm-qt`](https://github.com/damszewdev/skanllm-qt)
+
+## Funkcje
+
+- Layout Qt odtworzony w NSH: nagłówek z marką, krokami workflow, chipem
+  aktywnego modelu i ustawieniami; dwie kolumny (`3:2`, prawa maks. 820 px);
+  lewy scroll z zakładkami wejścia (OCR / gotowy OCR / sesja), formularzem
+  eksportu i przypiętym paskiem akcji; prawy panel postępu i wyniku.
+- Pełny workflow: pełny przebieg (OCR/import → redakcja AI → eksport), etapy
+  OCR/import, redakcja, ponowny eksport w innym formacie, pauza/wznowienie,
+  checkpointy i odzyskiwanie po awarii, wznowienie/odzyskanie/archiwizacja/
+  odrzucenie sesji OCR.
+- Dialogi: kreator pierwszego uruchomienia z rekomendacjami sprzętowymi,
+  ustawienia, szczegółowe poprawki po OCR, metadane dokumentu (także okładka
+  z pliku/URL), menedżer modeli z pobieraniem/usuwaniem i potwierdzeniami
+  licencji, dialogi potwierdzeń/alertów.
+- Wybór plików/folderów przez `zenity`/`kdialog`, przeciąganie i upuszczanie,
+  wielokrotny wybór, automatyczna nazwa/metadane dla jednego wejścia, postęp/
+  kolejka/ETA, metryki prędkości, powiadomienia, kopiowanie wyniku, otwieranie
+  pliku/folderu, akcje po zakończeniu, skróty (`Ctrl+O`, `Ctrl+Enter`,
+  `Ctrl+,`), katalogi polski/angielski z natychmiastową zmianą języka,
+  trwałe ustawienia w NSH `Storage`.
+- Host deweloperski GPUI i paczka Linux GTK używają tej samej aplikacji TSX.
+
+## Wymagania
+
+- Backend Pythona z poleceniem `skanllm` w `PATH` (nowe CLI z `run`, `info`,
+  `files`, `metadata`, `session`, `workflow`):
 
 ```bash
-# backend na PATH (sąsiedni checkout albo instalacja z gita)
-pip install "skanllm[pdf] @ git+https://github.com/damszewdev/skanllm.git"
-
-# w katalogu tego repozytorium
-nsh check
-nsh test
-nsh run
-sh scripts/package.sh          # -> dist/nativeshell/skanLLM
+git clone https://github.com/damszewdev/skanllm.git
+cd skanllm
+python3 -m venv .venv
+.venv/bin/pip install -e '.[pdf]'
+export PATH="$PWD/.venv/bin:$PATH"
 ```
 
-Spakowany plik to `skanLLM`, a wpis w menu ma nazwę `skanLLM`
-(`Exec=skanLLM`); polecenie backendu to `skanllm`, a frontendu Qt
-`skanllm-qt`. Skrypt `skanllm-nativeshell` uruchamia spakowany `skanLLM`, jeśli
-jest obecny, albo wraca do `nsh run` w trybie deweloperskim. Wybór plików na
-Linuksie używa `zenity`; ścieżki wejścia i wyjścia można zawsze wpisać ręcznie.
+- Linux: `zenity` lub `kdialog` do wyboru plików, `xdg-open` do otwierania
+  plików/folderów, `notify-send` lub powiadomienia NSH.
+- Host GPUI na Linuxie wymaga sterownika Vulkan (oraz X11/Wayland z
+  `libxkbcommon`); paczka GTK wymaga GTK 4.14+ (gotowy runtime NSH).
+
+## GPUI
+
+```bash
+nsh check
+nsh test
+sh scripts/run_gpui.sh        # nsh run --target gpui
+# albo
+nsh run --target gpui --background
+```
+
+`nsh run --target gpui` to host deweloperski GPUI. Samodzielne pakowanie
+aplikacji GPUI wymaga osadzenia NSH w aplikacji Rust GPUI/GPUI Kit (`AppView`,
+`nsh-platform-gpui`); `nsh package --target gpui` jest odrzucane przez NSH.
+
+## Build Linux GTK
+
+```bash
+sh scripts/build_linux_gtk.sh
+# wynik: dist/linux-gtk/skanLLM/ (katalog + tar.gz)
+```
+
+Skrypt uruchamia `nsh package --target linux`, kopiuje wrapper
+`skanllm-nativeshell` i wypisuje ścieżki. Wpis w menu ma `Name=skanLLM` oraz
+`Exec=skanLLM`. Spakowana aplikacja wymaga polecenia `skanllm` w `PATH`.
+
+## Testy
+
+```bash
+nsh check
+nsh test
+# opcjonalny test integracyjny na hoście Linux z prawdziwym backendem:
+PATH="$PWD/../skanllm/.venv/bin:$PATH" nsh test --target linux
+```
+
+## Układ
+
+```text
+App.tsx             punkt wejścia montujący src/App.tsx
+src/App.tsx         stan okna, layout, workflow i obsługa postępu
+src/api.ts          most do CLI skanllm, procesy, pickery, powiadomienia
+src/dialogs.tsx     dialogi metadanych, poprawek, ustawień, modeli, setupu, potwierdzeń
+src/ui.tsx          prymitywy UI w stylu Qt (przyciski, pola, grupy, listy)
+src/settings.ts     zapis ustawień, wartości domyślne, podsumowania, formatowanie
+src/i18n.ts         tłumacz polski/angielski i wykrywanie języka systemu
+src/locales.ts      wygenerowane katalogi pl/en zgodne z skanllm_core
+src/types.ts        wspólne typy
+nsh.json            metadane aplikacji, okno, motyw i uprawnienia
+```
 
 ## Licencja
 

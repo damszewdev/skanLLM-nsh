@@ -5,12 +5,61 @@
   "build": 1,
   "icon": "icon.png",
   "window": {
-    "defaultSize": { "width": 1040, "height": 780 },
+    "defaultSize": { "width": 1440, "height": 900 },
     "defaultPosition": "center"
+  },
+  "theme": {
+    "cssVars": {
+      "theme": {
+        "--font-sans": "Noto Sans, Cantarell, sans-serif",
+        "--font-mono": "Noto Sans Mono, monospace"
+      }
+    }
   },
   "capabilities": {
     "process": {
-      "execute": ["skanllm", "/usr/bin/skanllm", "zenity", "/usr/bin/zenity"]
+      "execute": [
+        "skanllm",
+        "/usr/bin/skanllm",
+        "zenity",
+        "/usr/bin/zenity",
+        "kdialog",
+        "/usr/bin/kdialog",
+        "notify-send",
+        "/usr/bin/notify-send",
+        "xdg-open",
+        "/usr/bin/xdg-open",
+        "systemctl",
+        "/usr/bin/systemctl",
+        "touch",
+        "/usr/bin/touch",
+        "rm",
+        "/usr/bin/rm"
+      ],
+      "exit": true,
+      "env": [
+        "HOME",
+        "LANG",
+        "LC_ALL",
+        "LC_MESSAGES",
+        "LANGUAGE",
+        "SKANLLM_NO_SETUP",
+        "SKANLLM_NO_RECOVERY"
+      ]
+    },
+    "fs": {
+      "read": ["${homeDir}", "${dataDir}"],
+      "write": ["${homeDir}", "${dataDir}"]
+    },
+    "homeDir": true,
+    "clipboard": true,
+    "notifications": true,
+    "windows": {
+      "kinds": ["normal", "dialog", "panel"],
+      "max": 4
+    },
+    "openUrl": {
+      "schemes": ["https"]
     }
   }
 }
