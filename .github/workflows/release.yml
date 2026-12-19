@@ -31,13 +31,15 @@ jobs:
         run: |
           sh scripts/build_backend_bundle.sh backend dist/backend-bundle
           dist/backend-bundle/bin/skanllm info --json >/dev/null
+          tar -C dist -czf dist/backend-bundle.tar.gz backend-bundle
 
       - uses: actions/upload-artifact@v4
         with:
           name: skanllm-nsh-backend-bundle
-          path: dist/backend-bundle
+          path: dist/backend-bundle.tar.gz
           if-no-files-found: error
           retention-days: 1
+          compression-level: 0
 
   gtk:
     needs: backend
@@ -55,10 +57,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: skanllm-nsh-backend-bundle
-          path: dist/backend-bundle
+          path: dist
 
-      - name: Check backend bundle
-        run: test -x dist/backend-bundle/bin/skanllm
+      - name: Extract backend bundle
+        run: |
+          tar -C dist -xzf dist/backend-bundle.tar.gz
+          test -x dist/backend-bundle/bin/skanllm
 
       - name: Build Linux GTK package
         env:
@@ -96,10 +100,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: skanllm-nsh-backend-bundle
-          path: dist/backend-bundle
+          path: dist
 
-      - name: Check backend bundle
-        run: test -x dist/backend-bundle/bin/skanllm
+      - name: Extract backend bundle
+        run: |
+          tar -C dist -xzf dist/backend-bundle.tar.gz
+          test -x dist/backend-bundle/bin/skanllm
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -142,10 +148,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: skanllm-nsh-backend-bundle
-          path: dist/backend-bundle
+          path: dist
 
-      - name: Check backend bundle
-        run: test -x dist/backend-bundle/bin/skanllm
+      - name: Extract backend bundle
+        run: |
+          tar -C dist -xzf dist/backend-bundle.tar.gz
+          test -x dist/backend-bundle/bin/skanllm
 
       - name: Build AppImage
         env:
