@@ -34,6 +34,7 @@ export interface Settings {
   webp_images: boolean;
   export_ocr_formats: boolean;
   repair_empty: boolean;
+  force_missed_ocr: boolean;
   notifications: boolean;
   language: string;
   theme: ThemePreference;

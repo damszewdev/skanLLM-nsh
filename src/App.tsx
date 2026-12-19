@@ -107,6 +107,7 @@ function App() {
     webp_images: true,
     export_ocr_formats: true,
     repair_empty: true,
+    force_missed_ocr: false,
     notifications: true,
     language: "system",
     theme: "system",

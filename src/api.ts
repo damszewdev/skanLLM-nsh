@@ -188,6 +188,7 @@ export const api = {
       String(s.dpi),
       s.grounding ? "--grounding" : "--no-grounding",
       s.repair_empty ? "--repair-empty" : "--no-repair-empty",
+      s.force_missed_ocr ? "--force-missed-ocr" : "--no-force-missed-ocr",
       s.webp_images ? "--webp-images" : "--no-webp-images",
       s.export_ocr_formats ? "--doclang" : "--no-doclang",
       "--pandoc-chunk-pages",

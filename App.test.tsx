@@ -143,4 +143,13 @@ test("restores the previous theme when settings are cancelled", async () => {
   await app.press("id:settings-save");
   expect(JSON.parse(app.storage().settings).theme).toBe("system");
 });
+test("persists forced OCR on missed pages", async () => {
+  const app = await openMain();
+  await app.press("Ustawienia");
+  expect(app.texts()).toContain("Wymuś OCR na pominiętych stronach");
+  await app.press("id:settings-force-missed-ocr");
+  await app.press("id:settings-save");
+  const saved = JSON.parse(app.storage().settings);
+  expect(saved.force_missed_ocr).toBe(true);
+});
 

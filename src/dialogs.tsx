@@ -519,6 +519,7 @@ export function SettingsDialog(props: {
   const fixFlow = signal(initial.fix_flow);
   const exportOcr = signal(initial.export_ocr_formats);
   const repairEmpty = signal(initial.repair_empty);
+  const forceMissedOcr = signal(initial.force_missed_ocr);
   const notifications = signal(initial.notifications);
   const editorActive = signal(initial.flow_qwen);
   const editorThinking = signal(initial.flow_thinking);
@@ -556,6 +557,7 @@ export function SettingsDialog(props: {
       webp_images: true,
       export_ocr_formats: exportOcr(),
       repair_empty: repairEmpty(),
+      force_missed_ocr: forceMissedOcr(),
       notifications: notifications(),
       language: language(),
       theme: theme(),
@@ -568,6 +570,7 @@ export function SettingsDialog(props: {
     parallel.set(String(defaults.parallel));
     dpi.set(String(defaults.dpi));
     pandoc.set(String(defaults.pandoc_chunk_pages));
+    forceMissedOcr.set(defaults.force_missed_ocr);
     theme.set(defaults.theme);
     applyTheme(defaults.theme);
   };
@@ -652,6 +655,13 @@ export function SettingsDialog(props: {
               onChange={repairEmpty.set}
               label={props.t("settings.repair_empty")}
               testID="settings-repair-empty"
+            />
+            <QtCheckbox
+              checked={forceMissedOcr()}
+              onChange={forceMissedOcr.set}
+              label={props.t("settings.force_missed_ocr")}
+              tooltip={props.t("settings.force_missed_ocr_help")}
+              testID="settings-force-missed-ocr"
             />
             <View
               onPress={() => {
