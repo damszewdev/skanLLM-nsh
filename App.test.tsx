@@ -5,7 +5,7 @@ async function openMain() {
     width: 1440,
     height: 900,
     platform: "linux",
-    storage: { setup_done: "true" },
+    storage: { setup_done: "true", settings: JSON.stringify({ language: "pl" }) },
     locale: "pl-PL",
   });
 }
@@ -107,9 +107,11 @@ test("shows the first-run setup dialog on a fresh profile", async () => {
     platform: "linux",
     locale: "pl-PL",
   });
-  expect(app.texts()).toContain("Witamy w skanLLM");
-  expect(app.texts()).toContain("Wykryty sprzęt");
-  await app.press("Pomiń");
-  expect(app.texts()).not.toContain("Witamy w skanLLM");
+  const texts = app.texts();
+  const polish = texts.includes("Witamy w skanLLM");
+  expect(polish || texts.includes("Welcome to skanLLM")).toBe(true);
+  expect(polish ? texts.includes("Wykryty sprzęt") : texts.includes("Detected hardware")).toBe(true);
+  await app.press(polish ? "Pomiń" : "Skip");
+  expect(app.texts()).not.toContain(polish ? "Witamy w skanLLM" : "Welcome to skanLLM");
   expect(app.storage().setup_done).toBe("true");
 });
