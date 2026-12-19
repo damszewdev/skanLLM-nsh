@@ -2,7 +2,7 @@
 import type { InfoPayload } from "./types";
 
 export const DEFAULT_INFO: InfoPayload = {
-  "version": "0.5.4",
+  "version": "0.5.6",
   "engines": [
     {
       "key": "surya",

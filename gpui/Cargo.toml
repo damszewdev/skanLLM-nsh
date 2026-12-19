@@ -1,6 +1,6 @@
 [package]
 name = "skanllm-nativeshell-gpui"
-version = "0.0.2"
+version = "0.0.3"
 edition = "2024"
 description = "GPUI host for the skanLLM NativeShell frontend"
 license = "MIT"
