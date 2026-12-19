@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install nsh
+        env:
+          NSH_VERSION: v0.10.1
         run: |
           curl -fsSL https://nsh.dev/install.sh | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
@@ -35,6 +37,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install nsh
+        env:
+          NSH_VERSION: v0.10.1
         run: |
           curl -fsSL https://nsh.dev/install.sh | sh
           echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
