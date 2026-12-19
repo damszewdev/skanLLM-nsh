@@ -56,9 +56,18 @@ sh scripts/run_gpui.sh        # nsh run --target gpui
 nsh run --target gpui --background
 ```
 
-`nsh run --target gpui` is the GPUI development host. Standalone packaging of
-GPUI apps is done by embedding NSH in a Rust GPUI/GPUI Kit app (`AppView`,
-`nsh-platform-gpui`); `nsh package --target gpui` itself is refused by NSH.
+`nsh run --target gpui` is the GPUI development host. The standalone GPUI build
+embeds the NSH bundle in the Rust wrapper under `gpui/` (`nsh-platform-gpui`,
+`gpui-fast`):
+
+```bash
+sh scripts/build_gpui.sh
+# output: dist/skanLLM-<version>-linux-x86_64-gpui.tar.gz
+```
+
+`nsh package --target gpui` itself is refused by NSH; the wrapper is the
+distributable GPUI app. It needs Vulkan, Wayland/X11 with libxkbcommon and
+fontconfig.
 
 ## Linux GTK build
 
@@ -68,7 +77,8 @@ sh scripts/build_linux_gtk.sh
 ```
 
 The script runs `nsh package --target linux`, copies the
-`skanllm-nativeshell` wrapper and prints the paths. The generated desktop entry
+`skanllm-nativeshell` wrapper and creates
+`dist/skanLLM-<version>-linux-x86_64-gtk.tar.gz`. The generated desktop entry
 has `Name=skanLLM` and `Exec=skanLLM`. The packaged app needs the `skanllm`
 backend CLI on `PATH` at runtime.
 

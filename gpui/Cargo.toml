@@ -1,0 +1,14 @@
+[package]
+name = "skanllm-nativeshell-gpui"
+version = "0.0.1"
+edition = "2024"
+description = "GPUI host for the skanLLM NativeShell frontend"
+license = "MIT"
+
+[dependencies]
+log = "0.4"
+nsh-base = { version = "=0.8.0", default-features = false }
+nsh-core = "=0.8.0"
+nsh-platform-gpui = { version = "=0.8.0", default-features = false, features = ["js", "svg", "crypto", "zlib"] }
+gpui = { package = "gpui-fast", version = "=0.1.20", default-features = false, features = ["font-kit", "wayland", "x11"] }
+gpui_platform = { package = "gpui-fast-platform", version = "=0.1.20", default-features = false, features = ["font-kit", "wayland", "x11"] }

@@ -1,11 +1,14 @@
 {
   "name": "skanLLM",
   "id": "com.skanllm.nativeshell",
-  "version": "0.5.3",
+  "version": "0.0.1",
   "build": 1,
   "icon": "icon.png",
   "window": {
-    "defaultSize": { "width": 1440, "height": 900 },
+    "defaultSize": {
+      "width": 1440,
+      "height": 900
+    },
     "defaultPosition": "center"
   },
   "theme": {
@@ -48,18 +51,30 @@
       ]
     },
     "fs": {
-      "read": ["${homeDir}", "${dataDir}"],
-      "write": ["${homeDir}", "${dataDir}"]
+      "read": [
+        "${homeDir}",
+        "${dataDir}"
+      ],
+      "write": [
+        "${homeDir}",
+        "${dataDir}"
+      ]
     },
     "homeDir": true,
     "clipboard": true,
     "notifications": true,
     "windows": {
-      "kinds": ["normal", "dialog", "panel"],
+      "kinds": [
+        "normal",
+        "dialog",
+        "panel"
+      ],
       "max": 4
     },
     "openUrl": {
-      "schemes": ["https"]
+      "schemes": [
+        "https"
+      ]
     }
   }
 }
