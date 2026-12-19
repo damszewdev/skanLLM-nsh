@@ -11,8 +11,8 @@
   "theme": {
     "cssVars": {
       "theme": {
-        "--font-sans": "Noto Sans, Cantarell, sans-serif",
-        "--font-mono": "Noto Sans Mono, monospace"
+        "font-sans": "Noto Sans, Cantarell, sans-serif",
+        "font-mono": "Noto Sans Mono, monospace"
       }
     }
   },
